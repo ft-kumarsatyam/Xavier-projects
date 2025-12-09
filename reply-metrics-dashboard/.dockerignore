@@ -1,0 +1,12 @@
+.next
+.git
+node_modules
+npm-debug.log
+Dockerfile
+docker-compose.yml
+.env
+.env.local
+.env.*.local
+.turbo
+.DS_Store
+
