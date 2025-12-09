@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Category } from "@/lib/constants";
 
 type Reply = {
@@ -13,30 +14,16 @@ type Reply = {
 };
 
 export function ReplyFeed() {
-  const [mounted, setMounted] = useState(false);
   const [replies, setReplies] = useState<Reply[]>([]);
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(true);
   const [loading, setLoading] = useState(false);
-  const loaderRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    setMounted(true);
+    // Load the first page on mount
+    loadMore();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  useEffect(() => {
-    if (!mounted) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting && !loading && hasMore) {
-          loadMore();
-        }
-      },
-      { rootMargin: "100px" }
-    );
-    if (loaderRef.current) observer.observe(loaderRef.current);
-    return () => observer.disconnect();
-  }, [mounted, loading, hasMore]);
 
   const loadMore = async () => {
     setLoading(true);
@@ -76,9 +63,18 @@ export function ReplyFeed() {
             <p className="mt-1 text-sm text-muted-foreground line-clamp-3">{r.snippet}</p>
           </div>
         ))}
-        <div ref={loaderRef} className="py-2 text-center text-sm text-muted-foreground">
-          {!mounted ? "Loading..." : loading ? "Loading..." : hasMore ? "Scroll to load more" : "End of feed"}
+        <div className="py-2 text-center text-sm text-muted-foreground">
+          {loading && "Loading..."}
+          {!loading && !hasMore && replies.length > 0 && "End of feed"}
+          {!loading && replies.length === 0 && "No replies yet"}
         </div>
+        {hasMore && (
+          <div className="flex justify-center">
+            <Button onClick={loadMore} disabled={loading} variant="outline">
+              {loading ? "Loading..." : "View more"}
+            </Button>
+          </div>
+        )}
       </CardContent>
     </Card>
   );
